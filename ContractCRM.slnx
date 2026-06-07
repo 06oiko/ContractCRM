@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ContractCRM.Core/ContractCRM.Core.csproj" />
+  <Project Path="ContractCRM.Infrastructure/ContractCRM.Infrastructure.csproj" />
+  <Project Path="ContractCRM/ContractCRM.csproj" />
+</Solution>

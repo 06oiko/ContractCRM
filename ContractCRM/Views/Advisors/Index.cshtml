@@ -1,0 +1,102 @@
+@model ContractCRM.Models.Advisor.AdvisorIndexVm
+
+<h1>Advisors</h1>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <form asp-action="Index"
+          method="get"
+          class="d-flex gap-2">
+        <input type="hidden"
+               name="pageSize"
+               value="@Model.PageSize" />
+        <input name="search"
+               value="@Model.Search"
+               class="form-control"
+               placeholder="Search advisors"
+               autocomplete="off" />
+        <button type="submit"
+                class="btn btn-outline-secondary">
+            Search
+        </button>
+    </form>
+
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Deleted">Deleted advisors</a>
+        <a class="btn btn-outline-primary" asp-action="Create">Add advisor</a>
+    </div>
+</div>
+
+<div>
+    <table class="table align-middle">
+        <thead class="table-secondary">
+            <tr>
+                <th scope="col">Jméno</th>
+                <th scope="col">Příjmení</th>
+                <th scope="col">E-mail</th>
+                <th scope="col">Telefon</th>
+                <th scope="col">Rodné číslo</th>
+                <th scope="col">Věk</th>
+                <th scope="col">Upravit</th>
+                <th scope="col">Smazat</th>
+                <th scope="col">Detail</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Advisors.Count == 0)
+            {
+                <tr>
+                    <td colspan="9" class="text-center text-muted">
+                        @(string.IsNullOrWhiteSpace(Model.Search)
+                            ? "No advisors found."
+                            : "No advisors match your search.")
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var advisor in Model.Advisors)
+                {
+                    <tr>
+                        <td>@advisor.FirstName</td>
+                        <td>@advisor.LastName</td>
+                        <td>@advisor.Email</td>
+                        <td>@advisor.Phone</td>
+                        <td>@advisor.PersonalNumber</td>
+                        <td>@advisor.Age</td>
+                        <td class="text-center">
+                            <a asp-action="Edit"
+                               asp-route-id="@advisor.Id">
+                                <span class="material-symbols-outlined fs-4 user-select-none text-primary">
+                                    edit
+                                </span>
+                            </a>
+                        </td>
+                        <td class="text-center">
+                            <form asp-action="Delete"
+                                  asp-route-id="@advisor.Id"
+                                  method="post"
+                                  class="d-inline">
+                                <button type="submit"
+                                        class="btn btn-link p-0 text-danger"
+                                        onclick="return confirm('Delete this advisor?');">
+                                    <span class="material-symbols-outlined fs-4 user-select-none">
+                                        delete
+                                    </span>
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Details"
+                               asp-route-id="@advisor.Id"
+                               class="text-decoration-none text-dark">
+                                <span class="material-symbols-outlined fs-4 user-select-none">
+                                    chevron_right
+                                </span>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

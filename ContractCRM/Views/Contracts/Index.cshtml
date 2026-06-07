@@ -1,0 +1,106 @@
+@model ContractCRM.Models.Contract.ContractIndexVm
+
+<h1>Contracts</h1>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <form asp-action="Index"
+          method="get"
+          class="d-flex gap-2">
+        <input type="hidden"
+               name="pageSize"
+               value="@Model.PageSize" />
+        <input name="search"
+               value="@Model.Search"
+               class="form-control"
+               placeholder="Search contracts"
+               autocomplete="off" />
+        <button type="submit"
+                class="btn btn-outline-secondary">
+            Search
+        </button>
+    </form>
+
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Deleted">Deleted contracts</a>
+        <a class="btn btn-outline-primary" asp-action="Create">Add contract</a>
+    </div>
+</div>
+
+<div>
+    <table class="table table-striped align-middle">
+        <thead class="table-secondary">
+            <tr>
+                <th scope="col">Ev.č.</th>
+                <th scope="col">Instituce</th>
+                <th scope="col">Klient</th>
+                <th scope="col">Správce</th>
+                <th scope="col">Datum uzavřeni</th>
+                <th scope="col">Datum platnosti</th>
+                <th scope="col">Datum ukončení</th>
+                <th scope="col">Upravit</th>
+                <th scope="col">Smazat</th>
+                <th scope="col">Detail</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Contracts.Count == 0)
+            {
+                <tr>
+                    <td colspan="10" class="text-center text-muted">
+                        @(string.IsNullOrWhiteSpace(Model.Search)
+                            ? "No contracts found."
+                            : "No contracts match your search.")
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var contract in Model.Contracts)
+                {
+                    <tr>
+                        <th scope="row">@contract.RegistrationNumber</th>
+                        <td>@contract.InstitutionName</td>
+                        <td>@contract.ClientFullName</td>
+                        <td>@contract.ManagerFullName</td>
+                        <td>@contract.ConclusionDate.ToString("dd.MM.yyyy")</td>
+                        <td>@contract.ValidFrom.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            @(contract.TerminationDate?.ToString("dd.MM.yyyy") ?? "-")
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Edit"
+                               asp-route-id="@contract.Id">
+                                <span class="material-symbols-outlined fs-4 user-select-none text-primary">
+                                    edit
+                                </span>
+                            </a>
+                        </td>
+                        <td class="text-center">
+                            <form asp-action="Delete"
+                                  asp-route-id="@contract.Id"
+                                  method="post"
+                                  class="d-inline">
+                                <button type="submit"
+                                        class="btn btn-link p-0 text-danger"
+                                        onclick="return confirm('Delete this contract?');">
+                                    <span class="material-symbols-outlined fs-4 user-select-none">
+                                        delete
+                                    </span>
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="Details"
+                               asp-route-id="@contract.Id"
+                               class="text-decoration-none text-dark">
+                                <span class="material-symbols-outlined fs-4 user-select-none">
+                                    chevron_right
+                                </span>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

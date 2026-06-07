@@ -1,0 +1,68 @@
+@model ContractCRM.Models.Contract.ContractDetailsVm
+
+<h1 class="mb-4">Contract detail</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Ev. č.</dt>
+    <dd class="col-sm-9">@Model.RegistrationNumber</dd>
+
+    <dt class="col-sm-3">Instituce</dt>
+    <dd class="col-sm-9">@Model.InstitutionName</dd>
+
+    <dt class="col-sm-3">Klient</dt>
+    <dd class="col-sm-9">
+        <a asp-controller="Clients"
+           asp-action="Details"
+           asp-route-id="@Model.ClientId">
+            @Model.ClientFullName
+        </a>
+    </dd>
+
+    <dt class="col-sm-3">Datum uzavření</dt>
+    <dd class="col-sm-9">@Model.ConclusionDate.ToString("dd.MM.yyyy")</dd>
+
+    <dt class="col-sm-3">Datum platnosti</dt>
+    <dd class="col-sm-9">@Model.ValidFrom.ToString("dd.MM.yyyy")</dd>
+
+    <dt class="col-sm-3">Datum ukončení</dt>
+    <dd class="col-sm-9">@(Model.TerminationDate?.ToString("dd.MM.yyyy") ?? "-")</dd>
+</dl>
+
+<h2 class="h4 mt-4">Účastníci smlouvy</h2>
+
+<table class="table align-middle">
+    <thead class="table-secondary">
+        <tr>
+            <th scope="col">Poradce</th>
+            <th scope="col">Správce</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var advisor in Model.Advisors)
+        {
+            <tr>
+                <td>
+                    <a asp-controller="Advisors"
+                       asp-action="Details"
+                       asp-route-id="@advisor.AdvisorId">
+                        @advisor.AdvisorFullName
+                    </a>
+                </td>
+                <td>@(advisor.IsManager ? "Ano" : "Ne")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="d-flex justify-content-between">
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+        Back
+    </a>
+
+    <a asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-primary">
+        Edit
+    </a>
+</div>

@@ -1,0 +1,89 @@
+@model ContractCRM.Models.Client.ClientUpsertVm
+
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "Create";
+    var isEdit = string.Equals(action, "Edit", StringComparison.OrdinalIgnoreCase);
+    var minBirthDate = new DateOnly(ContractCRM.Core.Constants.PersonConstraints.BirthYearMin, 1, 1);
+    var maxBirthDate = DateOnly.FromDateTime(DateTime.Today);
+    ViewData["Title"] = (isEdit ? "Edit" : "Create") + " Client";
+}
+
+<h1 class="mb-4">@ViewData["Title"]</h1>
+
+<form asp-controller="Clients"
+      asp-action="@action"
+      asp-route-id="@Model.Id"
+      method="post"
+      class="row g-3"
+      novalidate>
+    @Html.AntiForgeryToken()
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger col-12"></div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="FirstName" class="form-label">Jméno</label>
+        <input asp-for="FirstName"
+               class="form-control"
+               autocomplete="given-name" />
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="LastName" class="form-label">Příjmení</label>
+        <input asp-for="LastName"
+               class="form-control"
+               autocomplete="family-name" />
+        <span asp-validation-for="LastName" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="Email" class="form-label">E-mail</label>
+        <input asp-for="Email"
+               class="form-control"
+               autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="Phone" class="form-label">Telefon</label>
+        <input asp-for="Phone"
+               class="form-control"
+               autocomplete="tel" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="PersonalNumber" class="form-label">Rodné číslo</label>
+        <input asp-for="PersonalNumber"
+               class="form-control"
+               autocomplete="off" />
+        <span asp-validation-for="PersonalNumber" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="BirthDate" class="form-label">Datum narození</label>
+        <input asp-for="BirthDate"
+               type="date"
+               min="@minBirthDate.ToString("yyyy-MM-dd")"
+               max="@maxBirthDate.ToString("yyyy-MM-dd")"
+               class="form-control" />
+        <span asp-validation-for="BirthDate" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 d-flex justify-content-between">
+        <a asp-controller="Clients"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Cancel
+        </a>
+
+        <button class="btn btn-primary" type="submit">
+            @(isEdit ? "Save" : "Create")
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

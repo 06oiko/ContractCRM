@@ -1,0 +1,71 @@
+@model ContractCRM.Models.Advisor.AdvisorIndexVm
+
+<h1>Deleted advisors</h1>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <form asp-action="Deleted"
+          method="get"
+          class="d-flex gap-2">
+        <input type="hidden"
+               name="pageSize"
+               value="@Model.PageSize" />
+        <input name="search"
+               value="@Model.Search"
+               class="form-control"
+               placeholder="Search deleted advisors"
+               autocomplete="off" />
+        <button type="submit"
+                class="btn btn-outline-secondary">
+            Search
+        </button>
+    </form>
+
+    <a class="btn btn-outline-secondary" asp-action="Index">Back to advisors</a>
+</div>
+
+<table class="table align-middle">
+    <thead class="table-secondary">
+        <tr>
+            <th scope="col">Jméno</th>
+            <th scope="col">Příjmení</th>
+            <th scope="col">E-mail</th>
+            <th scope="col">Telefon</th>
+            <th scope="col">Rodné číslo</th>
+            <th scope="col">Věk</th>
+            <th scope="col">Obnovit</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Advisors.Count == 0)
+        {
+            <tr>
+                <td colspan="7" class="text-center text-muted">
+                    No deleted advisors found.
+                </td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var advisor in Model.Advisors)
+            {
+                <tr>
+                    <td>@advisor.FirstName</td>
+                    <td>@advisor.LastName</td>
+                    <td>@advisor.Email</td>
+                    <td>@advisor.Phone</td>
+                    <td>@advisor.PersonalNumber</td>
+                    <td>@advisor.Age</td>
+                    <td>
+                        <form asp-action="Restore"
+                              asp-route-id="@advisor.Id"
+                              method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                Restore
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

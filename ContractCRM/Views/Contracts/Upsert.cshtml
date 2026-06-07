@@ -1,0 +1,178 @@
+﻿@model ContractCRM.Models.Contract.ContractUpsertVm
+
+@{
+    var action = ViewData["FormAction"]?.ToString()
+        ?? ViewContext.RouteData.Values["action"]?.ToString()
+        ?? "Create";
+    var isEdit = string.Equals(action, "Edit", StringComparison.OrdinalIgnoreCase);
+    ViewData["Title"] = (isEdit ? "Edit" : "Create") + " Contract";
+}
+
+<h1 class="mb-4">@ViewData["Title"]</h1>
+
+<form asp-controller="Contracts"
+      asp-action="@action"
+      asp-route-id="@Model.Id"
+      method="post"
+      class="row g-3"
+      novalidate>
+    @Html.AntiForgeryToken()
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger col-12"></div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="RegistrationNumber" class="form-label">Ev. č.</label>
+        <input asp-for="RegistrationNumber"
+               class="form-control"
+               autocomplete="off" />
+        <span asp-validation-for="RegistrationNumber" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="InstitutionId" class="form-label">Instituce</label>
+        <select asp-for="InstitutionId"
+                asp-items="Model.InstitutionOptions"
+                class="form-select">
+            <option value="">-- Vyberte instituci --</option>
+        </select>
+        <span asp-validation-for="InstitutionId" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="ClientId" class="form-label">Klient</label>
+        <select asp-for="ClientId"
+                asp-items="Model.ClientOptions"
+                class="form-select">
+            <option value="">-- Vyberte klienta --</option>
+        </select>
+        <span asp-validation-for="ClientId" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="ManagerAdvisorId" class="form-label">Správce smlouvy</label>
+        <select asp-for="ManagerAdvisorId"
+                asp-items="Model.AdvisorOptions"
+                class="form-select">
+            <option value="">-- Vyberte správce --</option>
+        </select>
+        <span asp-validation-for="ManagerAdvisorId" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="AdvisorIds" class="form-label">Účastníci smlouvy</label>
+        <table class="table table-sm align-middle">
+            <thead class="table-secondary">
+                <tr>
+                    <th scope="col">Poradce</th>
+                    <th scope="col" class="text-end">Smazat</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.AdvisorIds.Count == 0)
+                {
+                    <tr>
+                        <td colspan="2" class="text-muted">
+                            No advisors selected.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var advisorId in Model.AdvisorIds.Distinct())
+                    {
+                        var advisor = Model.AdvisorOptions
+                            .FirstOrDefault(option => option.Value == advisorId.ToString());
+
+                        if (advisor is null)
+                        {
+                            continue;
+                        }
+
+                        <tr>
+                            <td>
+                                @advisor.Text
+                                <input type="hidden"
+                                       name="AdvisorIds"
+                                       value="@advisor.Value" />
+                            </td>
+                            <td class="text-end">
+                                <button type="submit"
+                                        asp-action="RemoveAdvisor"
+                                        asp-route-id="@Model.Id"
+                                        asp-route-advisorId="@advisor.Value"
+                                        class="btn btn-link p-0 text-danger">
+                                    <span class="material-symbols-outlined fs-4 user-select-none">
+                                        delete
+                                    </span>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+        <div class="form-text">
+            Správce smlouvy bude automaticky účastníkem smlouvy.
+        </div>
+        <span asp-validation-for="AdvisorIds" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-8">
+        <label asp-for="AdvisorIdToAdd" class="form-label">Přidat poradce</label>
+        <select asp-for="AdvisorIdToAdd"
+                asp-items="Model.AdvisorOptions"
+                class="form-select">
+            <option value="">-- Vyberte poradce --</option>
+        </select>
+    </div>
+
+    <div class="col-12 col-md-4 d-flex align-items-end">
+        <button type="submit"
+                asp-action="AddAdvisor"
+                asp-route-id="@Model.Id"
+                class="btn btn-outline-primary w-100">
+            Add advisor
+        </button>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <label asp-for="ConclusionDate" class="form-label">Datum uzavření</label>
+        <input asp-for="ConclusionDate"
+               type="date"
+               class="form-control" />
+        <span asp-validation-for="ConclusionDate" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <label asp-for="ValidFrom" class="form-label">Datum platnosti</label>
+        <input asp-for="ValidFrom"
+               type="date"
+               class="form-control" />
+        <span asp-validation-for="ValidFrom" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <label asp-for="TerminationDate" class="form-label">Datum ukončení</label>
+        <input asp-for="TerminationDate"
+               type="date"
+               class="form-control" />
+        <span asp-validation-for="TerminationDate" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 d-flex justify-content-between">
+        <a asp-controller="Contracts"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Cancel
+        </a>
+
+        <button class="btn btn-primary" type="submit">
+            @(isEdit ? "Save" : "Create")
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

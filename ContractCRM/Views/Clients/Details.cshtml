@@ -1,0 +1,89 @@
+@model ContractCRM.Models.Client.ClientDetailsVm
+
+<h1 class="mb-4">Client detail</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Jméno</dt>
+    <dd class="col-sm-9">@Model.FirstName</dd>
+
+    <dt class="col-sm-3">Příjmení</dt>
+    <dd class="col-sm-9">@Model.LastName</dd>
+
+    <dt class="col-sm-3">E-mail</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+
+    <dt class="col-sm-3">Telefon</dt>
+    <dd class="col-sm-9">@Model.Phone</dd>
+
+    <dt class="col-sm-3">Rodné číslo</dt>
+    <dd class="col-sm-9">@Model.PersonalNumber</dd>
+
+    <dt class="col-sm-3">Datum narození</dt>
+    <dd class="col-sm-9">@Model.BirthDate.ToString("dd.MM.yyyy")</dd>
+
+    <dt class="col-sm-3">Věk</dt>
+    <dd class="col-sm-9">@Model.Age</dd>
+</dl>
+
+<h2 class="h4 mt-4">Contracts</h2>
+
+<table class="table table-striped align-middle">
+    <thead class="table-secondary">
+        <tr>
+            <th scope="col">Ev.č.</th>
+            <th scope="col">Instituce</th>
+            <th scope="col">Správce</th>
+            <th scope="col">Datum uzavřeni</th>
+            <th scope="col">Datum platnosti</th>
+            <th scope="col">Datum ukončení</th>
+            <th scope="col">Detail</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Contracts.Count == 0)
+        {
+            <tr>
+                <td colspan="7" class="text-center text-muted">
+                    No contracts found.
+                </td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var contract in Model.Contracts)
+            {
+                <tr>
+                    <th scope="row">@contract.RegistrationNumber</th>
+                    <td>@contract.InstitutionName</td>
+                    <td>@contract.ManagerFullName</td>
+                    <td>@contract.ConclusionDate.ToString("dd.MM.yyyy")</td>
+                    <td>@contract.ValidFrom.ToString("dd.MM.yyyy")</td>
+                    <td>@(contract.TerminationDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                    <td class="text-center">
+                        <a asp-controller="Contracts"
+                           asp-action="Details"
+                           asp-route-id="@contract.Id"
+                           class="text-decoration-none text-dark">
+                            <span class="material-symbols-outlined fs-4 user-select-none">
+                                chevron_right
+                            </span>
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<div class="d-flex justify-content-between">
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+        Back
+    </a>
+
+    <a asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-primary">
+        Edit
+    </a>
+</div>
